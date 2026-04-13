@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java はじめの一歩</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(160deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+    color: #e0e0e0;
+    font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+    padding: 24px 16px;
+  }
+
+  .container { max-width: 640px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 32px; }
+  .header .icon { font-size: 40px; margin-bottom: 8px; }
+  .header h1 {
+    font-size: 24px; font-weight: 700; margin: 0 0 6px 0;
+    background: linear-gradient(135deg, #60a5fa, #c084fc);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .header p { color: #888; font-size: 13px; }
+
+  .tabs {
+    display: flex; gap: 4px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px; padding: 4px; margin-bottom: 24px;
+  }
+  .tab-btn {
+    flex: 1; padding: 10px; border: none; border-radius: 8px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    background: transparent; color: #777; transition: all 0.2s;
+    font-family: inherit;
+  }
+  .tab-btn.active { background: rgba(96,165,250,0.2); color: #93c5fd; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Progress */
+  .progress-box {
+    background: rgba(255,255,255,0.04); border-radius: 12px;
+    padding: 16px 20px; margin-bottom: 24px;
+  }
+  .progress-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .progress-label { font-size: 13px; color: #aaa; }
+  .progress-value { font-size: 13px; color: #60a5fa; font-weight: 600; }
+  .progress-track {
+    height: 6px; background: rgba(255,255,255,0.08);
+    border-radius: 3px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, #60a5fa, #c084fc);
+    transition: width 0.4s ease; width: 0%;
+  }
+
+  /* Roadmap */
+  .week-block { border-left: 3px solid; padding-left: 20px; margin-bottom: 20px; }
+  .week-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .week-badge {
+    padding: 2px 10px; border-radius: 4px; font-size: 11px;
+    font-weight: 700; letter-spacing: 0.5px; color: #0f0f1a;
+  }
+  .week-title { font-size: 16px; font-weight: 600; }
+
+  .check-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px; border-radius: 8px; cursor: pointer;
+    background: rgba(255,255,255,0.02); transition: all 0.2s;
+    margin-bottom: 6px; user-select: none;
+  }
+  .check-item.checked { background: rgba(74,222,128,0.06); }
+  .check-item input { display: none; }
+  .check-box {
+    width: 20px; height: 20px; border-radius: 5px;
+    border: 2px solid rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 12px; color: #4ade80;
+    background: transparent; transition: all 0.2s;
+  }
+  .check-item.checked .check-box {
+    border-color: #4ade80; background: rgba(74,222,128,0.15);
+  }
+  .check-text { font-size: 14px; color: #ccc; transition: all 0.2s; }
+  .check-item.checked .check-text { color: #888; text-decoration: line-through; }
+
+  /* Tips */
+  .tips-box {
+    margin-top: 28px; padding: 20px;
+    background: rgba(96,165,250,0.08); border-radius: 12px;
+    border: 1px solid rgba(96,165,250,0.15);
+  }
+  .tips-box h3 { margin: 0 0 12px 0; font-size: 15px; color: #93c5fd; }
+  .tips-box p {
+    margin: 0 0 10px 0; font-size: 13px; color: #b0b0b0; line-height: 1.7;
+  }
+  .tips-box p:last-child { margin-bottom: 0; }
+  .tips-box strong { color: #d0d0d0; }
+
+  /* Problems */
+  .problems-intro { font-size: 13px; color: #888; margin: 0 0 16px 0; line-height: 1.6; }
+
+  .problem-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px; padding: 20px; margin-bottom: 16px;
+    transition: all 0.3s;
+  }
+  .problem-card.solved {
+    background: rgba(74,222,128,0.05);
+    border-color: rgba(74,222,128,0.3);
+  }
+
+  .problem-tags { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .diff-badge {
+    background: rgba(255,255,255,0.06); padding: 2px 10px;
+    border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 2px;
+  }
+  .tag-badge {
+    background: rgba(96,165,250,0.15); color: #93c5fd;
+    padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 500;
+  }
+  .solved-label { color: #4ade80; font-size: 14px; margin-left: auto; }
+
+  .problem-card h3 { margin: 0 0 8px 0; font-size: 17px; color: #f0f0f0; font-weight: 600; }
+  .problem-card > p { margin: 0 0 16px 0; color: #b0b0b0; font-size: 14px; line-height: 1.7; }
+
+  .problem-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pbtn {
+    background: rgba(255,255,255,0.06); color: #999;
+    border: none; border-radius: 6px; padding: 6px 14px;
+    font-size: 13px; cursor: pointer; transition: all 0.2s;
+    font-family: inherit;
+  }
+  .pbtn.hint-active { background: rgba(251,191,36,0.15); color: #fbbf24; }
+  .pbtn.answer-active { background: rgba(192,132,252,0.15); color: #c084fc; }
+  .pbtn.solved-active { background: rgba(74,222,128,0.15); color: #4ade80; }
+  .pbtn.solve-btn { margin-left: auto; }
+
+  .hint-box {
+    margin-top: 12px; padding: 12px 16px;
+    background: rgba(251,191,36,0.08); border-radius: 8px;
+    border-left: 3px solid #fbbf24; color: #e0d5a0;
+    font-size: 13px; line-height: 1.6; display: none;
+  }
+  .hint-box.visible { display: block; }
+
+  .answer-box { margin-top: 12px; display: none; }
+  .answer-box.visible { display: block; }
+
+  pre.code-block {
+    background: #1a1a2e; color: #e0e0e0; padding: 16px;
+    border-radius: 8px; font-size: 13px; line-height: 1.6;
+    overflow-x: auto; font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+    margin: 0; position: relative;
+  }
+  .copy-btn {
+    position: absolute; top: 8px; right: 8px;
+    background: rgba(255,255,255,0.1); color: #aaa;
+    border: none; border-radius: 4px; padding: 4px 10px;
+    font-size: 11px; cursor: pointer; transition: all 0.2s;
+  }
+  .copy-btn.copied { background: #4ade80; color: #1a1a2e; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="icon">☕</div>
+    <h1>Java はじめの一歩</h1>
+    <p>焦らず、ひとつずつ。小さいコードから積み上げよう</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('roadmap')">📍 ロードマップ</button>
+    <button class="tab-btn" onclick="switchTab('problems')">✏️ 練習問題</button>
+  </div>
+
+  <!-- Roadmap Tab -->
+  <div id="tab-roadmap" class="tab-content active">
+    <div class="progress-box">
+      <div class="progress-header">
+        <span class="progress-label">進捗</span>
+        <span class="progress-value" id="progress-text">0/18 完了 (0%)</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-bar"></div>
+      </div>
+    </div>
+
+    <div id="roadmap-items"></div>
+
+    <div class="tips-box">
+      <h3>💬 学習のコツ</h3>
+      <p><strong>写すだけで終わらない</strong> → コードを写した後、一部を変えて動かしてみる。数字を変える、文字を変える、それだけでOK</p>
+      <p><strong>エラーは敵じゃない</strong> → エラーメッセージの最後の行に原因が書いてある。「何行目」「何が足りない」を見る癖をつけよう</p>
+      <p><strong>小さく作る</strong> → いきなり大きなプログラムは無理。3〜5行のコードでいいから「自分で書いて動いた！」を増やそう</p>
+    </div>
+  </div>
+
+  <!-- Problems Tab -->
+  <div id="tab-problems" class="tab-content">
+    <p class="problems-intro">まずヒントなしで考えてみて、詰まったらヒント→答えの順に見てね。答えを見た後は必ず自分でも書いて動かしてみよう！</p>
+    <div id="problems-list"></div>
+  </div>
+</div>
+
+<script>
+const roadmapData = [
+  { week: "Week 1", title: "基礎の基礎", color: "#4ade80", items: [
+    "変数と型（int, String, double, boolean）",
+    "System.out.println で出力",
+    "if / else で条件分岐",
+    "比較演算子（==, !=, <, >）"
+  ]},
+  { week: "Week 2", title: "繰り返しと配列", color: "#60a5fa", items: [
+    "for文で繰り返し処理",
+    "while文",
+    "配列の宣言と初期化（new int[3]）",
+    "配列の要素へのアクセス（score[0]）",
+    "拡張for文（for-each）"
+  ]},
+  { week: "Week 3", title: "メソッドとクラス入門", color: "#c084fc", items: [
+    "メソッドの定義と呼び出し",
+    "引数と戻り値（return）",
+    "クラスとオブジェクトの考え方",
+    "new でインスタンス生成",
+    "フィールドとメソッド"
+  ]},
+  { week: "Week 4", title: "実践 & 復習", color: "#fb923c", items: [
+    "簡単なプログラムを1から書く",
+    "エラーメッセージを読んで直す練習",
+    "ArrayList を使ってみる",
+    "総まとめ問題に挑戦"
+  ]}
+];
+
+const problems = [
+  { id:1, diff:"★", diffColor:"#4ade80", tag:"変数・出力", title:"自己紹介プログラム",
+    desc:"自分の名前と年齢を変数に入れて、「私の名前は○○です。△△歳です。」と表示するプログラムを書いてみよう。",
+    hint:"String と int の変数を作って、System.out.println で表示しよう。文字列の連結は + でできるよ！",
+    answer:'public class SelfIntro {\n    public static void main(String[] args) {\n        String name = "すがわら";\n        int age = 22;\n        System.out.println("私の名前は" + name + "です。" + age + "歳です。");\n    }\n}'},
+  { id:2, diff:"★", diffColor:"#4ade80", tag:"if文", title:"今日は平日？休日？",
+    desc:'変数 isWeekday に true か false を入れて、true なら「今日は平日です」、false なら「今日は休日です！」と表示しよう。',
+    hint:"boolean型の変数を作って、if-else で分岐させよう。",
+    answer:'public class WeekdayCheck {\n    public static void main(String[] args) {\n        boolean isWeekday = true;\n        if (isWeekday) {\n            System.out.println("今日は平日です");\n        } else {\n            System.out.println("今日は休日です！");\n        }\n    }\n}'},
+  { id:3, diff:"★★", diffColor:"#fbbf24", tag:"if文・比較", title:"テストの点数で判定",
+    desc:"変数 score に点数を入れて、80点以上なら「合格！」、60点以上なら「もう少し！」、それ以外なら「がんばろう」と表示しよう。",
+    hint:"if → else if → else の順番で条件を書こう。大きい数から比較するのがコツ！",
+    answer:'public class ScoreCheck {\n    public static void main(String[] args) {\n        int score = 75;\n        if (score >= 80) {\n            System.out.println("合格！");\n        } else if (score >= 60) {\n            System.out.println("もう少し！");\n        } else {\n            System.out.println("がんばろう");\n        }\n    }\n}'},
+  { id:4, diff:"★★", diffColor:"#fbbf24", tag:"for文", title:"1から10まで足す",
+    desc:"for文を使って 1+2+3+...+10 の合計を求めて表示しよう。",
+    hint:"合計を入れる変数 sum を0で作っておいて、forの中で sum += i していこう。",
+    answer:'public class SumTen {\n    public static void main(String[] args) {\n        int sum = 0;\n        for (int i = 1; i <= 10; i++) {\n            sum += i;\n        }\n        System.out.println("合計: " + sum);\n    }\n}'},
+  { id:5, diff:"★★", diffColor:"#fbbf24", tag:"配列", title:"好きな食べ物リスト",
+    desc:'文字列の配列 foods に好きな食べ物を3つ入れて、for文で「1番目: ○○」「2番目: ○○」...と全部表示しよう。',
+    hint:'String[] foods = {"ラーメン", "寿司", "カレー"}; で配列を作れるよ。foods.length で要素数が取れる！',
+    answer:'public class FoodList {\n    public static void main(String[] args) {\n        String[] foods = {"ラーメン", "寿司", "カレー"};\n        for (int i = 0; i < foods.length; i++) {\n            System.out.println((i + 1) + "番目: " + foods[i]);\n        }\n    }\n}'},
+  { id:6, diff:"★★★", diffColor:"#f87171", tag:"配列・for文", title:"テストの平均点",
+    desc:"int型の配列に5人分のテスト点数を入れて、平均点を計算して表示しよう。",
+    hint:"まず合計を出して、それを配列の長さ（人数）で割ろう。割り算で小数が出るように (double) でキャストするのがポイント！",
+    answer:'public class Average {\n    public static void main(String[] args) {\n        int[] scores = {80, 65, 92, 78, 55};\n        int sum = 0;\n        for (int i = 0; i < scores.length; i++) {\n            sum += scores[i];\n        }\n        double avg = (double) sum / scores.length;\n        System.out.println("平均点: " + avg);\n    }\n}'},
+  { id:7, diff:"★★★", diffColor:"#f87171", tag:"メソッド", title:"あいさつメソッド",
+    desc:'名前を受け取って「こんにちは、○○さん！」と表示するメソッド greet を作って、main から呼び出そう。',
+    hint:'static void greet(String name) でメソッドを定義。main の中から greet("太郎"); で呼べるよ！',
+    answer:'public class Greeting {\n    public static void greet(String name) {\n        System.out.println("こんにちは、" + name + "さん！");\n    }\n\n    public static void main(String[] args) {\n        greet("すがわら");\n        greet("村山");\n        greet("寺島");\n    }\n}'},
+  { id:8, diff:"★★★", diffColor:"#f87171", tag:"総合", title:"最高点を探せ！",
+    desc:'int型の配列に点数を入れて、for文でループしながら一番高い点数を見つけて「最高点は○○点です」と表示しよう。',
+    hint:"最大値を入れる変数 max を配列の最初の要素で初期化して、ループで比較していこう。if (scores[i] > max) で更新！",
+    answer:'public class FindMax {\n    public static void main(String[] args) {\n        int[] scores = {72, 85, 63, 91, 78};\n        int max = scores[0];\n        for (int i = 1; i < scores.length; i++) {\n            if (scores[i] > max) {\n                max = scores[i];\n            }\n        }\n        System.out.println("最高点は" + max + "点です");\n    }\n}'}
+];
+
+// State
+let checkState = {};
+let totalItems = 0;
+roadmapData.forEach((w, wi) => {
+  w.items.forEach((_, ii) => { checkState[wi+'-'+ii] = false; totalItems++; });
+});
+
+// Tab switching
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// Progress update
+function updateProgress() {
+  const done = Object.values(checkState).filter(Boolean).length;
+  const pct = Math.round((done / totalItems) * 100);
+  document.getElementById('progress-text').textContent = done + '/' + totalItems + ' 完了 (' + pct + '%)';
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+// Build roadmap
+function buildRoadmap() {
+  const container = document.getElementById('roadmap-items');
+  let html = '';
+  roadmapData.forEach((week, wi) => {
+    html += '<div class="week-block" style="border-color:' + week.color + '">';
+    html += '<div class="week-header"><span class="week-badge" style="background:' + week.color + '">' + week.week + '</span><span class="week-title">' + week.title + '</span></div>';
+    week.items.forEach((item, ii) => {
+      const key = wi + '-' + ii;
+      html += '<label class="check-item" id="ci-' + key + '" onclick="toggleCheck(\'' + key + '\')">';
+      html += '<input type="checkbox"><div class="check-box" id="cb-' + key + '"></div>';
+      html += '<span class="check-text" id="ct-' + key + '">' + escapeHtml(item) + '</span></label>';
+    });
+    html += '</div>';
+  });
+  container.innerHTML = html;
+}
+
+function toggleCheck(key) {
+  checkState[key] = !checkState[key];
+  const item = document.getElementById('ci-' + key);
+  const box = document.getElementById('cb-' + key);
+  if (checkState[key]) {
+    item.classList.add('checked');
+    box.textContent = '✓';
+  } else {
+    item.classList.remove('checked');
+    box.textContent = '';
+  }
+  updateProgress();
+}
+
+// Build problems
+function buildProblems() {
+  const container = document.getElementById('problems-list');
+  let html = '';
+  problems.forEach(p => {
+    html += '<div class="problem-card" id="pc-' + p.id + '">';
+    html += '<div class="problem-tags">';
+    html += '<span class="diff-badge" style="color:' + p.diffColor + '">' + p.diff + '</span>';
+    html += '<span class="tag-badge">' + escapeHtml(p.tag) + '</span>';
+    html += '<span class="solved-label" id="sl-' + p.id + '" style="display:none">✓ クリア！</span>';
+    html += '</div>';
+    html += '<h3>Q' + p.id + '. ' + escapeHtml(p.title) + '</h3>';
+    html += '<p>' + escapeHtml(p.desc) + '</p>';
+    html += '<div class="problem-buttons">';
+    html += '<button class="pbtn" id="hbtn-' + p.id + '" onclick="toggleHint(' + p.id + ')">💡 ヒントを見る</button>';
+    html += '<button class="pbtn" id="abtn-' + p.id + '" onclick="toggleAnswer(' + p.id + ')">📝 答えを見る</button>';
+    html += '<button class="pbtn solve-btn" id="sbtn-' + p.id + '" onclick="toggleSolved(' + p.id + ')">○ できた</button>';
+    html += '</div>';
+    html += '<div class="hint-box" id="hint-' + p.id + '">' + escapeHtml(p.hint) + '</div>';
+    html += '<div class="answer-box" id="ans-' + p.id + '"><div style="position:relative"><pre class="code-block">' + escapeHtml(p.answer) + '</pre><button class="copy-btn" onclick="copyCode(' + p.id + ', this)">コピー</button></div></div>';
+    html += '</div>';
+  });
+  container.innerHTML = html;
+}
+
+function toggleHint(id) {
+  const box = document.getElementById('hint-' + id);
+  const btn = document.getElementById('hbtn-' + id);
+  const visible = box.classList.toggle('visible');
+  btn.textContent = visible ? '💡 ヒントを隠す' : '💡 ヒントを見る';
+  btn.classList.toggle('hint-active', visible);
+}
+
+function toggleAnswer(id) {
+  const box = document.getElementById('ans-' + id);
+  const btn = document.getElementById('abtn-' + id);
+  const visible = box.classList.toggle('visible');
+  btn.textContent = visible ? '📝 答えを隠す' : '📝 答えを見る';
+  btn.classList.toggle('answer-active', visible);
+}
+
+function toggleSolved(id) {
+  const card = document.getElementById('pc-' + id);
+  const btn = document.getElementById('sbtn-' + id);
+  const label = document.getElementById('sl-' + id);
+  const solved = card.classList.toggle('solved');
+  btn.textContent = solved ? '✓ できた' : '○ できた';
+  btn.classList.toggle('solved-active', solved);
+  label.style.display = solved ? 'inline' : 'none';
+}
+
+function copyCode(id, btn) {
+  const problem = problems.find(p => p.id === id);
+  navigator.clipboard.writeText(problem.answer).then(() => {
+    btn.textContent = '✓';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'コピー'; btn.classList.remove('copied'); }, 1500);
+  });
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+buildRoadmap();
+buildProblems();
+</script>
+</body>
+</html>
