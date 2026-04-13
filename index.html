@@ -310,9 +310,9 @@ function buildRoadmap() {
     html += '<div class="week-header"><span class="week-badge" style="background:' + week.color + '">' + week.week + '</span><span class="week-title">' + week.title + '</span></div>';
     week.items.forEach((item, ii) => {
       const key = wi + '-' + ii;
-      html += '<label class="check-item" id="ci-' + key + '" onclick="toggleCheck(\'' + key + '\')">';
-      html += '<input type="checkbox"><div class="check-box" id="cb-' + key + '"></div>';
-      html += '<span class="check-text" id="ct-' + key + '">' + escapeHtml(item) + '</span></label>';
+      html += '<div class="check-item" id="ci-' + key + '" onclick="toggleCheck(\'' + key + '\')">';
+      html += '<div class="check-box" id="cb-' + key + '"></div>';
+      html += '<span class="check-text" id="ct-' + key + '">' + escapeHtml(item) + '</span></div>';
     });
     html += '</div>';
   });
